@@ -1,0 +1,104 @@
+{
+  "name": "Lead Qualification (score 50)",
+  "nodes": [
+    {
+      "id": "n0",
+      "kind": "webhook",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "config": {
+        "label": "Webhook",
+        "event": "New lead received",
+        "path": "/leads",
+        "score": 50
+      }
+    },
+    {
+      "id": "n1",
+      "kind": "condition",
+      "position": {
+        "x": 288,
+        "y": 0
+      },
+      "config": {
+        "label": "Condition",
+        "operator": "≥",
+        "threshold": 70
+      }
+    },
+    {
+      "id": "n2",
+      "kind": "slack",
+      "position": {
+        "x": 620,
+        "y": -168
+      },
+      "config": {
+        "label": "Slack",
+        "channel": "#sales-team",
+        "message": "A qualified lead is ready for follow-up."
+      }
+    },
+    {
+      "id": "n3",
+      "kind": "email",
+      "position": {
+        "x": 620,
+        "y": 168
+      },
+      "config": {
+        "label": "Send email",
+        "to": "lead@example.com",
+        "subject": "Follow-up email",
+        "message": "Thanks for your interest! Would you like to schedule a quick introduction?"
+      }
+    },
+    {
+      "id": "n4",
+      "kind": "sheets",
+      "position": {
+        "x": 932,
+        "y": 0
+      },
+      "config": {
+        "label": "Google Sheets",
+        "operation": "Add row",
+        "sheet": "Leads"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "source": "n0",
+      "target": "n1",
+      "sourceHandle": "out"
+    },
+    {
+      "id": "e1",
+      "source": "n1",
+      "target": "n2",
+      "sourceHandle": "true"
+    },
+    {
+      "id": "e2",
+      "source": "n1",
+      "target": "n3",
+      "sourceHandle": "false"
+    },
+    {
+      "id": "e3",
+      "source": "n2",
+      "target": "n4",
+      "sourceHandle": "out"
+    },
+    {
+      "id": "e4",
+      "source": "n3",
+      "target": "n4",
+      "sourceHandle": "out"
+    }
+  ]
+}

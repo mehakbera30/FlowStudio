@@ -1,0 +1,58 @@
+import { useRef, useState, useEffect } from 'react'
+import {
+  Table2, ChevronDown, CloudCheck, CloudOff, Download, FilePlus2, LayoutTemplate,
+  MoreHorizontal, Pencil, Play, Redo2, Save, Square, Undo2, Upload,
+} from 'lucide-react'
+import { IconButton } from './Icons'
+
+export default function Header({ editor, undo, redo, open, run, running, exportFile, save }) {
+  const [menu, setMenu] = useState(false)
+  const header = useRef(null)
+  useEffect(() => {
+    function close(event) {
+      if (!header.current?.contains(event.target) || event.key === 'Escape') setMenu(false)
+    }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [])
+
+  return <header className="topbar">
+    <div className="brand"><img src="/flow.svg" width="34" alt="" /><span>FlowStudio</span></div>
+    <div className="workflow-name" ref={header}>
+      <button className="title-button" disabled={running} onClick={() => setMenu(!menu)}
+        title="Workflow menu" aria-haspopup="true" aria-expanded={menu}>
+        <span>{editor.flow.name}</span><ChevronDown size={16}/>
+      </button>
+      {menu && <div className="menu workflow-menu" onClick={() => setMenu(false)}>
+        <button onClick={() => open('rename')}><Pencil/>Rename workflow</button>
+        <button onClick={() => open('new')}><FilePlus2/>New workflow</button>
+        <button onClick={save}><Save/>Save locally<kbd>Ctrl S</kbd></button>
+        <hr/>
+        <button onClick={() => open('import')}><Upload/>Import JSON</button>
+        <button onClick={exportFile}><Download/>Export JSON</button>
+        <hr/>
+        <button onClick={() => open('help')}><MoreHorizontal/>Help &amp; shortcuts</button>
+      </div>}
+    </div>
+    <span className="save-status" title={editor.saved ? 'Autosaved in this browser' : 'Use Export JSON to keep a copy'}>
+      {editor.saved ? <><CloudCheck size={17}/>Saved</> : <><CloudOff size={17}/>Unsaved</>}
+    </span>
+    <div className="header-actions">
+      <IconButton label="Undo (Ctrl+Z)" onClick={undo} disabled={!editor.canUndo || running}><Undo2/></IconButton>
+      <IconButton label="Redo (Ctrl+Shift+Z)" onClick={redo} disabled={!editor.canRedo || running}><Redo2/></IconButton>
+      <span className="separator"/>
+      <button className="button data-btn" title="Filter data" aria-label="Filter data" disabled={running} onClick={() => open('data')}><Table2 size={17}/><span>Filter data</span></button>
+      <button className="button templates-btn" title="Templates" aria-label="Templates" onClick={() => open('templates')} disabled={running}>
+        <LayoutTemplate size={17}/><span>Templates</span>
+      </button>
+      <button className={'button primary run-btn' + (running ? ' stop' : '')} onClick={run} aria-label={running ? 'Stop run' : 'Run workflow'}>
+        {running ? <><Square size={14} fill="currentColor"/>Stop</> : <><Play size={16} fill="currentColor"/>Run<span> workflow</span></>}
+      </button>
+      <button className="avatar" title="About FlowStudio" aria-label="About FlowStudio" onClick={() => open('about')}>MB</button>
+    </div>
+  </header>
+}
