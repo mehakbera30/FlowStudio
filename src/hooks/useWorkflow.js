@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { templates } from '../data/templates.js'
+import { ordersTemplate } from '../data/templates.js'
 import { parseWorkflow } from '../utils/workflow.js'
 
 const storageKey = 'flowstudio.workflow.v1'
@@ -9,7 +9,7 @@ function load() {
     const text = localStorage.getItem(storageKey)
     if (text) return parseWorkflow(text)
   } catch { /* A blocked or unreadable store should not prevent editing. */ }
-  return templates[0].flow
+  return ordersTemplate.flow
 }
 
 export function useWorkflow() {

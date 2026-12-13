@@ -20,6 +20,7 @@ export default function Header({ editor, undo, redo, open, run, running, exportF
     }
   }, [])
 
+  const dataLabel=editor.flow.nodes.some(n=>n.kind==='input')?'Input data':editor.flow.nodes.some(n=>['webhook','schedule'].includes(n.kind))?'Use data input':'Add input'
   return <header className="topbar">
     <div className="brand"><img src="/flow.svg" width="34" alt="" /><span>FlowStudio</span></div>
     <div className="workflow-name" ref={header}>
@@ -45,7 +46,7 @@ export default function Header({ editor, undo, redo, open, run, running, exportF
       <IconButton label="Undo (Ctrl+Z)" onClick={undo} disabled={!editor.canUndo || running}><Undo2/></IconButton>
       <IconButton label="Redo (Ctrl+Shift+Z)" onClick={redo} disabled={!editor.canRedo || running}><Redo2/></IconButton>
       <span className="separator"/>
-      <button className="button data-btn" title="Filter data" aria-label="Filter data" disabled={running} onClick={() => open('data')}><Table2 size={17}/><span>Filter data</span></button>
+      <button className="button data-btn" title={dataLabel} aria-label={dataLabel} disabled={running} onClick={() => open('data')}><Table2 size={17}/><span>{dataLabel}</span></button>
       <button className="button templates-btn" title="Templates" aria-label="Templates" onClick={() => open('templates')} disabled={running}>
         <LayoutTemplate size={17}/><span>Templates</span>
       </button>

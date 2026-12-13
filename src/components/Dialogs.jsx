@@ -81,7 +81,7 @@ export function NodeMenu({ position, close, inspect, duplicate, remove }) {
 export function TemplateDialog({ choose, close }) {
   return <Dialog title="Workflow templates" className="template-dialog" close={close}>
     <p>Choose a starting point. You can undo the switch.</p>
-    {templates.map(({ description, flow }) =>
+    {[...templates].reverse().map(({ description, flow }) =>
       <button className="template" key={flow.name} onClick={() => choose(flow)}>
         <span className="template-icons">{flow.nodes.map(n => <NodeIcon key={n.id} kind={n.kind} size={17}/>)}</span>
         <strong>{flow.name}</strong>
@@ -153,9 +153,10 @@ export function InfoDialog({ about, close }) {
   </Dialog>
   return <Dialog title="Help & shortcuts" close={close}>
     <section className="instructions">
-      <p><b>Add a node</b> by dragging it from the library or tapping its name. Begin with a trigger.</p>
+      <p><b>Add a node</b> by dragging it from the library or tapping its name. Begin with Data input for spreadsheets, or Webhook for one simulated event.</p>
       <p><b>Connect steps</b> by dragging from an output dot to an input dot. You can also tap the two dots in order. Green means true and pink means false.</p>
       <p><b>Edit a node</b> by clicking it. To disconnect steps, select a line and choose the trash icon.</p>
+      <p><b>Click Data input</b> to load a file. Click a Condition to edit rules or a row count to trace records. Calculate summarizes a branch into one row. Click Export to download.</p>
       <p><b>Run workflow</b> previews the connected steps. Change the trigger’s score to explore both branches. No messages or requests are sent.</p>
       <p><b>Keep a copy</b> with Export JSON in the workflow name menu. Autosave remembers one workflow on this device.</p>
     </section>

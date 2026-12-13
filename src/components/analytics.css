@@ -1,0 +1,23 @@
+dialog.inspector.analytics-dialog {width:min(1110px,96vw);margin:auto}
+.analytics-dialog .field {display:flex;align-items:center;gap:14px}
+.analytics-dialog .field input {width:min(65%,360px)}
+.views,.parameters,.kpis {display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.views button {border:1px solid #40434d;border-radius:9px;padding:10px 14px;font-weight:550}
+.parameters label {display:grid;gap:6px;font-size:.76rem;color:#adb3c3;flex:1 1 105px;min-width:0}
+.parameters select {color:white;width:100%;min-width:0;font-size:.86rem}
+.kpis>div {flex:1 1 110px;padding:13px;background:#23262d;border:1px solid #363942;border-radius:12px;color:#b1b8c8;font-size:.8rem;overflow-wrap:anywhere}
+.kpis strong {display:block;color:#f6f8ff;font-size:1.18rem;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpis>div:nth-child(2) strong {color:#b6f577}
+.explore-grid {display:grid;grid-template-columns:minmax(0,2.7fr) minmax(210px,1fr);gap:14px}
+.plot,.explore-grid>div,.drill {padding:12px 16px;border-radius:14px;background:#16181e;border:1px solid #343742;min-width:0}
+.plot svg[viewBox="0 0 690 330"] {display:block;width:100%;max-height:360px}
+.plot [role=button] {cursor:pointer}
+.plot [role=button]:hover {filter:brightness(1.23)}
+.analysis .data-line {margin:4px 0 12px}
+.group-list {max-height:310px;overflow:auto}
+.group-list button {width:100%;justify-content:space-between;padding:12px 6px;border-bottom:1px solid #30333a;gap:9px;text-align:left;overflow-wrap:anywhere}
+.group-list button:hover {background:#272b32}
+.analysis .grid-scroll {max-height:320px}
+.analysis .drill {scroll-margin:72px 0 80px}
+.analysis .trace {color:#b6f577}
+@media(max-width:760px){.explore-grid{grid-template-columns:minmax(0,1fr)}.analytics-dialog .dialog-content{padding:10px 12px 0}.group-list{max-height:145px}.views button{padding:7px 9px}.parameters label{flex-basis:125px}.plot,.explore-grid>div{padding:9px}}

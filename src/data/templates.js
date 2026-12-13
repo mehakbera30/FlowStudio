@@ -41,4 +41,27 @@ export const templates = [
   },
 ]
 
+export const ordersTemplate = {
+  description:'Filter paid orders, calculate revenue and export the result. Inspect unpaid orders separately.',
+  flow: template('Order Analytics', [
+    ['input',0,0],
+    ['condition',305,0,{label:'Paid orders',group:{mode:'AND',rules:[{field:'Status',op:'=',value:'Paid'}]}}],
+    ['calculate',650,-158,{label:'Revenue',column:'Amount'}],
+    ['preview',650,158,{label:'Pending orders'}],
+    ['export',956,-158,{filename:'revenue'}],
+    ['export',956,158,{filename:'pending',format:'XLSX'}],
+  ],[[0,1],[1,2,'true'],[1,3,'false'],[2,4],[3,5]]),
+}
+templates.push(ordersTemplate)
+
+export const analyticsTemplate = {
+  description:'Explore revenue by region, trends, pivot tables and correlations on 96 sample sales.',
+  flow:template('Sales Analytics',[
+    ['input',0,0,{source:'sales',label:'Sales data'}],
+    ['analytics',330,0,{label:'Revenue insights',by:'Region',across:'Channel',value:'Revenue',predictor:'Units'}],
+    ['export',660,0,{filename:'sales-records'}],
+  ],[[0,1],[1,2]])
+}
+templates.push(analyticsTemplate)
+
 export const emptyWorkflow = { name: 'Untitled workflow', nodes: [], edges: [] }

@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { library } from './data/library'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import DataStudio from './components/DataStudio'
+import Inspector from './components/Inspector'
+import { pipeline } from './utils/pipeline'
 import Header from './components/Header'
 import Library from './components/Library'
 import Canvas from './components/Canvas'
@@ -34,7 +36,9 @@ export default function App() {
   const [drawer, setDrawer] = useState(false)
   const libraryClosed = compact ? !drawer : collapsed
 
-  const [batch,setBatch] = useState(0)
+  const files = useRef(new Map())
+  const [draft,change] = useState(null)
+  const [previewOnly,preview] = useState(false)
   const [dialog, setDialog] = useState(null)
   const [selection, setSelection] = useState(null)
   const [menu, setMenu] = useState(null)
@@ -46,12 +50,21 @@ export default function App() {
   const timeout = useRef(null)
   const selectedNode = flow.nodes.find(n => n.id === selection)
 
+  const graph = useMemo(()=>draft ? {...flow,nodes:flow.nodes.map(n=>
+    n.id===selection ? {...n,config:draft} : n)} : flow,[draft,selection,flow])
+  const report = useMemo(()=>pipeline(graph,files.current),[graph])
+  function attach(data) {
+    const key=crypto.randomUUID()
+    files.current.set(key,data)
+    return key
+  }
   function notify(message) {
     clearTimeout(timeout.current)
     setNotice(message)
     timeout.current = setTimeout(() => setNotice(''), 3200)
   }
   function clearSelection() {
+    change(null)
     setSelection(null)
     setMenu(null)
   }
@@ -62,6 +75,14 @@ export default function App() {
   }
   function open(name) {
     close()
+    if(name==='data') {
+      const source=flow.nodes.find(n=>n.kind==='input') || flow.nodes.find(n=>isTrigger(n.kind))
+      if(source?.kind==='input') return inspect(source.id)
+      const input=makeNode('input',source?.position || {x:0,y:0},{source:source?'leads':'orders'},source?.id)
+      commit({...flow,nodes:source?flow.nodes.map(n=>n===source?input:n):[...flow.nodes,input]},true)
+      inspect(input.id)
+      return
+    }
     setDialog(name)
   }
   function fit() { setRefit(value => value + 1) }
@@ -80,7 +101,7 @@ export default function App() {
     if (center) resetView()
   }
   function replaceWorkflow(next) {
-    setBatch(v=>v+1)
+    files.current.clear()
     commit(next,true)
   }
   function undo() {
@@ -97,13 +118,16 @@ export default function App() {
     notify(editor.save() ? 'Workflow saved in this browser' : 'Storage unavailable. Export JSON to keep a copy.')
   }
   // A drag carries an exact drop point. Clicks and duplicates need free space.
-  function add(kind, position, original) {
+  function add(key, position, original) {
+    const item = library.find(entry => entry.key === key)
+    if (!item) return
+    const {kind} = item
     if (flow.nodes.length >= MAX_NODES) return notify('This workflow has reached the 100 node limit.')
     const start = isTrigger(kind)
     const positions = flow.nodes.map(n => n.position.x)
     const x = !positions.length ? 0 : start ? Math.min(...positions) - 300 : Math.max(...positions) + 300
     const free = position || findSpace(flow.nodes, original?.position || { x, y: 0 }, vertical)
-    const node = makeNode(kind, free, original?.config)
+    const node = makeNode(kind, free, original?.config ?? item.config)
     commit({ ...flow, nodes: [...flow.nodes, node] }, !position)
     setSelection(node.id)
     setHand(false)
@@ -116,17 +140,23 @@ export default function App() {
     try { commit(addConnection(flow, connection)) }
     catch (error) { notify(error.message) }
   }
-  function inspect(id) {
+  function inspect(id,records=false) {
+    const kind=flow.nodes.find(n=>n.id===id)?.kind || 'input'
+    preview(records)
+    change(null)
     setMenu(null)
     setSelection(id)
-    setDialog('properties')
+    setDialog(records || ['analytics','input','calculate','condition','export','preview'].includes(kind) ? 'inspect':'properties')
   }
   function run() {
     if (simulation.running) return simulation.stop()
     try {
       close()
       setHand(false)
-      simulation.start(flow)
+      const problem=[...report.steps.values()].find(s=>s.error)
+      if(problem) return notify(problem.node.config.label+' · '+problem.error)
+      if(!report.log.length) return notify('Start with Data input or a trigger.')
+      simulation.start(flow,report.log)
       setLogOpen(true)
       fit()
     } catch (error) { notify(error.message) }
@@ -184,7 +214,7 @@ export default function App() {
       {!libraryClosed && <Library add={add} close={hideLibrary} help={() => open('help')}
         searchRef={search} running={simulation.running}/>}
       <main>
-        <Canvas {...{ flow, simulation, vertical, add, connect, removeEdge, inspect, selection, clearSelection,
+        <Canvas report={report} flow={graph} {...{ simulation, vertical, add, connect, removeEdge, inspect, selection, clearSelection,
           refit, hand, setHand, libraryClosed, showLibrary }}
           layout={() => commit(autoLayout(flow), true)}
           move={(id, position) => update(id, { position })}
@@ -194,7 +224,9 @@ export default function App() {
         <ExecutionLog open={logOpen} toggle={() => setLogOpen(!logOpen)} flow={flow} simulation={simulation}/>
       </main>
     </div>
-    <DataStudio key={batch} flow={flow} visible={dialog==='data'} close={close}/>
+    {dialog==='inspect' && selectedNode && <Inspector {...nodeActions} {...{change,attach,previewOnly}}
+      step={report.steps.get(selection)} history={report.history} edit={()=>setDialog('properties')}
+      apply={config=>update(selection,{config})}/>}
     {selectedNode && menu && <NodeMenu position={menu} inspect={() => inspect(selection)} {...nodeActions}/>}
     {dialog === 'properties' && selectedNode && <Properties {...nodeActions} node={selectedNode}
       apply={config => update(selection, { config })}/>}

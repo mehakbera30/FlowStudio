@@ -12,7 +12,7 @@ const nodeTypes = { step: FlowNode }
 const edgeTypes = { link: FlowEdge }
 
 export default function Canvas({
-  flow, simulation, vertical, add, connect, removeEdge, move, inspect, menu, selection,
+  report, flow, simulation, vertical, add, connect, removeEdge, move, inspect, menu, selection,
   selectEdge, clearSelection, refit, hand, setHand, layout, libraryClosed, showLibrary, showHint,
 }) {
   const wrapper = useRef(null)
@@ -41,7 +41,7 @@ export default function Canvas({
     position: drag?.id === n.id ? drag.position : displayPosition(n.position, vertical),
     ariaLabel: n.config.label + ', edit properties',
     data: {
-      ...n, vertical, openMenu: menu, selected: selection === n.id,
+      ...n, step:report.steps.get(n.id), inspect, vertical, openMenu: menu, selected: selection === n.id,
       hint: showHint && n.id === 'n0' && !vertical && !drag && status === 'idle',
       state: active?.id === n.id ? 'running' : completed.some(s => s.id === n.id) ? 'complete'
         : status === 'done' ? 'skipped' : '',
@@ -53,7 +53,7 @@ export default function Canvas({
     return {
       ...edge, type: 'link',
       data: {
-        color, branch, active: active?.incoming.includes(edge.id),
+        color, branch, count:report.edges.get(edge.id)?.length, active: active?.incoming.includes(edge.id),
         done: completed.some(s => s.incoming.includes(edge.id)),
         selected: selection === edge.id, remove: () => removeEdge(edge.id),
       },
@@ -63,7 +63,7 @@ export default function Canvas({
   function drop(event) {
     event.preventDefault()
     const kind = event.dataTransfer.getData('application/flowstudio')
-    if (running || !Object.hasOwn(catalog, kind)) return
+    if (running || !kind) return
     const point = screenToFlowPosition({ x: event.clientX, y: event.clientY })
     add(kind, savedPosition({ x: point.x - WIDTH / 2, y: point.y - HEIGHT / 2 }, vertical))
   }
@@ -93,7 +93,7 @@ export default function Canvas({
     {libraryClosed && <IconButton className="open-library" label="Open node library" onClick={showLibrary}>
       <PanelLeftOpen className="desktop-only"/><Plus className="mobile-only"/>
     </IconButton>}
-    {!nodes.length && <div className="blank"><Blocks size={32}/><h2>Start with a trigger</h2>
+    {!nodes.length && <div className="blank"><Blocks size={32}/><h2>Start with Data input</h2>
       <p>Drag a node here or choose one in the library.</p>
       {libraryClosed && <button className="button" onClick={showLibrary}>Open node library</button>}
     </div>}

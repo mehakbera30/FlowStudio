@@ -66,15 +66,15 @@ export const operators = ['≥','>','≤','<','=','≠','contains','starts with'
 export const unary = op => ['is empty','is filled'].includes(op)
 export const numeric = op => ['≥','>','≤','<'].includes(op)
 
-function number(value) {
-  const text = clean(value)
+export function number(value) {
+  const text = clean(value).replace(/^[₹$€£]\s*/, "")
   if (!/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(text)) return NaN
   return Number(text.replaceAll(',',''))
 }
 
 // Invalid numbers and absent cells stay in Review instead of becoming zero.
 export function evaluate(row, { field, op, value }) {
-  const raw = row[field]
+  const raw = Object.hasOwn(row,field) ? row[field] : null
   if (unary(op)) return op === 'is empty' ? blank(raw) : !blank(raw)
   if (blank(raw)) return null
   if (numeric(op)) {

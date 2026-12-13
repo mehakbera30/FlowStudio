@@ -16,8 +16,8 @@ export function useSimulation() {
     return () => clearTimeout(timer)
   }, [run, running])
 
-  function start(flow) {
-    setRun({ steps: simulate(flow), count: 0, status: 'running' })
+  function start(flow, steps=simulate(flow)) {
+    setRun({ steps, count: 0, status: 'running' })
   }
   const completed = run.steps.slice(0, run.count)
   const active = running ? run.steps[run.count] : null

@@ -1,7 +1,40 @@
 // Each entry powers the library, the canvas cards and the properties form.
 const score = { key: 'score', label: 'Sample lead score', type: 'number', min: 0, max: 100, value: 85 }
 
+export const operations = ['Sum','Count','Average','Maximum','Minimum','All five']
 export const catalog = {
+  analytics: {
+    name:'Advanced Analytics', group:'Analytics', color:'#56e3cc',
+    fields:[
+      {key:'chart',label:'Chart',value:'Bar',options:['Bar','Pie','Donut','Line','Area','Histogram']},
+      {key:'metric',label:'Metric',value:'Sum',options:['Sum','Count','Average','Median','Minimum','Maximum','Distinct']},
+      {key:'period',label:'Period',value:'Exact',options:['Exact','Day','Month','Year']},
+      {key:'sort',label:'Sort',value:'Highest',options:['Highest','Lowest','Label','Input']},
+      ...['by','across','value','predictor'].map(key=>({key,label:key,value:'Auto'}))
+    ],
+    summary:c=>c.chart+' · '+c.metric+' of '+c.value,
+  },
+  input: {
+    name:'Data input', group:'Triggers', color:'#bc99ff',
+    fields:[{key:'source',label:'Source',value:'orders'}],
+    summary:c=>c.source==='orders'?'Sample orders':c.source==='leads'?'Sample leads':'Replace file',
+  },
+  calculate: {
+    name:'Calculate', group:'Logic', color:'#bd94ff',
+    fields:[{key:'operation',label:'Function',options:operations,value:'Sum'},
+      {key:'column',label:'Column',value:'Auto'}],
+    summary:c=>c.operation+' · '+c.column,
+  },
+  preview: {
+    name:'Data preview', group:'Actions', color:'#74baff',
+    fields:[], summary:()=> 'Inspect records',
+  },
+  export: {
+    name:'Export', group:'Actions', color:'#61dfac',
+    fields:[{key:'filename',label:'File name',value:'results'},
+      {key:'format',label:'Format',value:'CSV',options:['CSV','XLSX','JSON']}],
+    summary:c=>c.filename+'.'+c.format.toLowerCase(),
+  },
   webhook: {
     name: 'Webhook', group: 'Triggers', color: '#b79aff',
     help: 'Start with a sample request. Adjust the score to test a different route.',

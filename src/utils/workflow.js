@@ -36,6 +36,7 @@ export function addConnection(flow, { source, target, sourceHandle = 'out' }, id
   const from = flow.nodes.find(n => n.id === source)
   const to = flow.nodes.find(n => n.id === target)
   if (!from || !to || isTrigger(to.kind)) throw new Error('Choose a logic or action node as the destination.')
+  if (from.kind === 'export') throw Error('Export is the last step.')
   if (source === target) throw new Error('Choose a different node.')
   const outputs = from.kind === 'condition' ? ['true', 'false'] : ['out']
   if (!outputs.includes(sourceHandle)) throw new Error('Invalid output port.')
@@ -75,6 +76,22 @@ export function validateConfig(kind, input) {
       if (field.type === 'time' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) throw new Error('Enter a valid time.')
     }
     config[field.key] = typeof value === 'string' ? value.trim() : value
+  }
+  if (kind === 'condition' && input.group) {
+    const { mode, rules } = input.group
+    if (!['AND','OR'].includes(mode) || !Array.isArray(rules) || !rules.length || rules.length > 50)
+      throw Error('Choose AND or OR and 1–50 rules.')
+    config.group = { mode, rules:rules.map(({field,op,value})=>{
+      if (typeof field !== 'string' || !field.trim() || typeof value !== 'string' ||
+        !['≥','>','≤','<','=','≠','contains','starts with','is empty','is filled'].includes(op))
+        throw Error('Invalid condition.')
+      return {field,op,value}
+    }) }
+  }
+  if (kind === 'export' && input.columns) {
+    if (!Array.isArray(input.columns) || !input.columns.length || !input.columns.every(f=>typeof f==='string' && f.trim()))
+      throw Error('Pick at least one export column.')
+    config.columns = [...new Set(input.columns)]
   }
   return config
 }

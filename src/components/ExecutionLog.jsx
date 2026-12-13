@@ -7,7 +7,7 @@ export default function ExecutionLog({ open, toggle, flow, simulation }) {
   const list = useRef(null)
   const skipped = flow.nodes.length - completed.length
   const messages = {
-    idle: '', running: 'Simulating…', stopped: 'Stopped',
+    idle: '', running: 'Running…', stopped: 'Stopped',
     done: completed.length + ' completed' + (skipped ? ' · ' + skipped + ' skipped' : ''),
   }
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function ExecutionLog({ open, toggle, flow, simulation }) {
       {open && !running && status !== 'idle' && <IconButton label="Clear log" onClick={clear}><Trash2/></IconButton>}
     </div>
     {open && <div className="log-content" ref={list}>
-      <p>{status === 'idle' ? 'Run a workflow to preview its steps here.' : 'Simulation only. No external actions were performed.'}</p>
+      <p>{status === 'idle' ? 'Run a workflow to preview its steps here.' : 'Processed locally. External actions are simulated.'}</p>
       {[...completed, ...(active ? [active] : [])].map(step =>
         <div className="log-row" key={step.id}>
           {step === active ? <LoaderCircle className="spin" size={16}/> : <Check color="#b8fa6a" size={16}/>}

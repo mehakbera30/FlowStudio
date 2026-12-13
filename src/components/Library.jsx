@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { ChevronDown, CircleHelp, GripVertical, Keyboard, PanelLeftClose, Search, X } from 'lucide-react'
-import { catalog } from '../data/catalog'
+import { searchNodes } from '../data/library'
 import { NodeIcon, IconButton } from './Icons'
 
 export default function Library({ add, close, help, searchRef, running }) {
   const [query, setQuery] = useState('')
   const [collapsed, setCollapsed] = useState({})
-  const matches = Object.entries(catalog).filter(([, item]) =>
-    (item.name + ' ' + item.group).toLowerCase().includes(query.trim().toLowerCase()))
+  const matches = searchNodes(query)
 
   return <aside className="library" aria-label="Node library">
     <div className="library-top">
@@ -16,17 +15,17 @@ export default function Library({ add, close, help, searchRef, running }) {
       </div>
       <label className="search">
         <Search size={17}/>
-        <input ref={searchRef} aria-label="Search nodes" placeholder="Search nodes..." value={query}
+        <input ref={searchRef} aria-label="Search nodes" placeholder="Search nodes, avg, sum…" value={query}
           onChange={e => setQuery(e.target.value)} onKeyDown={e => {
             if (e.key === 'Escape') { setQuery(''); e.target.blur() }
-            if (e.key === 'Enter' && matches.length && !running) add(matches[0][0])
+            if (e.key === 'Enter' && matches.length && !running) add(matches[0].key)
           }}/>
         {query ? <IconButton label="Clear search" onClick={() => setQuery('')}><X/></IconButton> : <kbd>/</kbd>}
       </label>
     </div>
     <div className="groups">
-      {['Triggers', 'Logic', 'Actions'].map(group => {
-        const items = matches.filter(([, item]) => item.group === group)
+      {['Triggers', 'Analytics', 'Mathematics', 'Logic', 'Actions'].map(group => {
+        const items = matches.filter(item => item.group === group)
         const expanded = !collapsed[group] || !!query
         if (!items.length) return null
         return <section key={group}>
@@ -34,15 +33,15 @@ export default function Library({ add, close, help, searchRef, running }) {
             onClick={() => { if (!query) setCollapsed({ ...collapsed, [group]: !expanded }) }}>
             {group}{!query && <ChevronDown size={14}/>}
           </button>
-          {expanded && items.map(([kind, item]) =>
-            <button className="library-item" key={kind} disabled={running}
+          {expanded && items.map(item =>
+            <button className="library-item" key={item.key} disabled={running}
               title={'Drag to the canvas or click to add ' + item.name}
-              draggable={!running} onClick={() => add(kind)}
+              draggable={!running} onClick={() => add(item.key)}
               onDragStart={event => {
-                event.dataTransfer.setData('application/flowstudio', kind)
+                event.dataTransfer.setData('application/flowstudio', item.key)
                 event.dataTransfer.effectAllowed = 'copy'
               }}>
-              <NodeIcon kind={kind} />
+              {item.symbol ? <span className="node-icon" aria-hidden="true" style={{'--tint':'#bd94ff',fontWeight:650}}>{item.symbol}</span> : <NodeIcon kind={item.kind} />}
               {item.name}
               <GripVertical className="grip" size={16} />
             </button>)}

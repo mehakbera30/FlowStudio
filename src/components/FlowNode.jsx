@@ -20,8 +20,8 @@ export default function FlowNode({ id, data, isConnectable }) {
   useEffect(() => { updateHandles(id) }, [id, vertical, kind, updateHandles])
   const definition = catalog[kind]
   const trigger = isTrigger(kind)
-  const outputs = kind === 'condition' ? ['true', 'false'] : ['out']
-  const summary = definition.summary(config)
+  const outputs = kind==='export'?[]:kind === 'condition' ? ['true', 'false'] : ['out']
+  const summary = data.step.summary
   return <article className={'flow-card ' + state + (selected ? ' chosen' : '')}
     style={{ '--tint': definition.color }}>
     {hint && <StartHint/>}
@@ -29,14 +29,16 @@ export default function FlowNode({ id, data, isConnectable }) {
       isConnectable={isConnectable} isConnectableStart={false} title="Connect an incoming step" />}
     <div className="card-top">
       <NodeIcon kind={kind} size={24}/>
-      {trigger && <Zap className="bolt" size={15} fill="currentColor" aria-label="Trigger"/>}
+      <button className={'row-count nodrag'+(data.step.error?' problem':'')} disabled={!isConnectable}
+        title="Inspect incoming records" onClick={e=>{e.stopPropagation();data.inspect(id,true)}}>
+        {data.step.error?'Check':data.step.input.length===1?'1 row':data.step.input.length+' rows'}</button>
       <IconButton className="nodrag" label={'Options for ' + config.label} disabled={!isConnectable}
         onClick={e => { e.stopPropagation(); openMenu(id, e.currentTarget.getBoundingClientRect()) }}>
         <Ellipsis size={20}/>
       </IconButton>
     </div>
     <strong title={config.label}>{config.label}</strong>
-    <p title={summary}>{summary}</p>
+    <p className={data.step.error?'danger':kind==='calculate'?'amount':''} title={summary}>{summary}</p>
     {state === 'complete' && <span className="run-mark"><Check size={15} strokeWidth={3}/></span>}
     {state === 'running' && <span className="run-mark"><LoaderCircle className="spin" size={16}/></span>}
     {outputs.map(port => {
