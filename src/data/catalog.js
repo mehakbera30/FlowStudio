@@ -2,7 +2,18 @@
 const score = { key: 'score', label: 'Sample lead score', type: 'number', min: 0, max: 100, value: 85 }
 
 export const operations = ['Sum','Count','Average','Maximum','Minimum','All five']
+const choice=(key,label,options)=>({key,label,options,value:options[0]})
+const keyField={key:'key',label:'Key column',value:'Auto'}
+const pairs=[keyField,{key:'right',label:'Second key',value:'Auto'},choice('order','Connection order',['Original','Reverse'])]
 export const catalog = {
+  formula:{name:'Formula',group:'Logic',help:'Enter the exact column name or Auto. Percent calculates a share of each row using the constant.',color:'#bd94ff',fields:[
+    {key:'column',label:'Numeric column',value:'Auto'},choice('operation','Operation',['Percent','Multiply','Add','Subtract']),
+    {key:'factor',label:'Constant',type:'number',min:-1000000,max:1000000,value:10},
+    {key:'result',label:'New column',value:'Result'}],summary:c=>c.operation+' · '+c.factor},
+  clean:{name:'Clean data',color:'#68d6ee',group:'Prepare',fields:[keyField,{key:'target',label:'Clean column',value:'All'},choice('trim','Trim spaces',['Yes','No']),choice('date','Convert to ISO',['Off','DD/MM/YYYY','MM/DD/YYYY']),{key:'fill',label:'Fill blanks with',value:'Keep blank'},choice('dedupe','Remove duplicates',['Off','Entire row','Key'])],summary:()=> 'Clean rows'},
+  check:{name:'Data checks',color:'#ffc07a',group:'Prepare',fields:[keyField,choice('rule','Requirement',['Required','Unique','Numeric'])],summary:c=>c.rule},
+  join:{name:'Join files',group:'Prepare',color:'#9fa1ff',fields:[...pairs,choice('mode','Join',['Inner','Left'])],summary:c=>c.mode+' join'},
+  compare:{name:'Compare files',group:'Prepare',color:'#ffadd0',fields:[...pairs,{key:'total',label:'Compare totals',value:'Auto'}],summary:()=> 'File comparison'},
   analytics: {
     name:'Advanced Analytics', group:'Analytics', color:'#56e3cc',
     fields:[

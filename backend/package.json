@@ -1,0 +1,22 @@
+{
+ "name": "flowstudio-api",
+ "private": true,
+ "type": "module",
+ "version": "1.0.0",
+ "engines": {
+  "node": ">=22.14"
+ },
+ "scripts": {
+  "start": "node --env-file-if-exists=.env server.js",
+  "test": "node --test *.test.js"
+ },
+ "dependencies": {
+  "bcryptjs": "^3.0.2",
+  "express": "^5.1.0",
+  "express-rate-limit": "^8.0.0",
+  "jsonwebtoken": "^9.0.2",
+  "mongodb": "^7.10.0",
+  "nodemailer": "^10.6.7",
+  "papaparse": "^5.5.3"
+ }
+}

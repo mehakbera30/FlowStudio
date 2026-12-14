@@ -36,6 +36,7 @@ export function addConnection(flow, { source, target, sourceHandle = 'out' }, id
   const from = flow.nodes.find(n => n.id === source)
   const to = flow.nodes.find(n => n.id === target)
   if (!from || !to || isTrigger(to.kind)) throw new Error('Choose a logic or action node as the destination.')
+  if(['join','compare'].includes(to.kind)&&flow.edges.filter(e=>e.target===target).length>=2)throw Error('This node accepts two sources.')
   if (from.kind === 'export') throw Error('Export is the last step.')
   if (source === target) throw new Error('Choose a different node.')
   const outputs = from.kind === 'condition' ? ['true', 'false'] : ['out']
@@ -76,6 +77,11 @@ export function validateConfig(kind, input) {
       if (field.type === 'time' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) throw new Error('Enter a valid time.')
     }
     config[field.key] = typeof value === 'string' ? value.trim() : value
+  }
+  if(kind==='condition'&&input.amountField){
+    if(typeof input.amountField!=='string'||input.amountField.length>160||!Number.isFinite(input.rate)||input.rate<0||input.rate>100) throw Error('Choose a field and a percentage from 0 to 100.')
+    config.amountField=input.amountField
+    config.rate=input.rate
   }
   if (kind === 'condition' && input.group) {
     const { mode, rules } = input.group

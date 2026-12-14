@@ -1,3 +1,6 @@
+import {Cloud} from './components/Cloud'
+import {request,runSummary,summary} from './utils/cloud'
+import { exportPython } from './utils/python'
 import { library } from './data/library'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
@@ -7,7 +10,7 @@ import Header from './components/Header'
 import Library from './components/Library'
 import Canvas from './components/Canvas'
 import ExecutionLog from './components/ExecutionLog'
-import { ImportDialog, InfoDialog, NameDialog, NodeMenu, Properties, TemplateDialog } from './components/Dialogs'
+import { Dialog, ImportDialog, InfoDialog, NameDialog, NodeMenu, Properties, TemplateDialog } from './components/Dialogs'
 import { isTrigger, makeNode } from './data/catalog'
 import { emptyWorkflow, templates } from './data/templates'
 import { addConnection, autoLayout, exportWorkflow, MAX_NODES, removeNode } from './utils/workflow'
@@ -26,8 +29,9 @@ function useMedia(query) {
   return matches
 }
 
-export default function App() {
-  const editor = useWorkflow()
+export default function App({session,logout}) {
+  const files=useRef(session.files)
+  const editor = useWorkflow(session,files)
   const simulation = useSimulation()
   const { flow } = editor
   const vertical = useMedia('(max-width: 900px) and (orientation: portrait)')
@@ -36,10 +40,10 @@ export default function App() {
   const [drawer, setDrawer] = useState(false)
   const libraryClosed = compact ? !drawer : collapsed
 
-  const files = useRef(new Map())
+
   const [draft,change] = useState(null)
   const [previewOnly,preview] = useState(false)
-  const [dialog, setDialog] = useState(null)
+  const [dialog, setDialog] = useState(session.cloud?'cloud':null)
   const [selection, setSelection] = useState(null)
   const [menu, setMenu] = useState(null)
   const [hand, setHand] = useState(false)
@@ -52,7 +56,26 @@ export default function App() {
 
   const graph = useMemo(()=>draft ? {...flow,nodes:flow.nodes.map(n=>
     n.id===selection ? {...n,config:draft} : n)} : flow,[draft,selection,flow])
-  const report = useMemo(()=>pipeline(graph,files.current),[graph])
+  const baseline=useMemo(()=>pipeline(flow,files.current),[flow])
+  const report=useMemo(()=>graph===flow?baseline:pipeline(graph,files.current),[graph,flow,baseline])
+  const comparing=dialog==='inspect'&&selectedNode?.kind==='condition'&&!!draft
+  const pendingRun=useRef(null)
+  useEffect(()=>{
+    if(simulation.status==='done'&&pendingRun.current){
+      const snapshot=pendingRun.current
+      pendingRun.current=null
+      session.items('POST','',snapshot).catch(e=>notify('Could not save run · '+e.message))
+    }
+  },[simulation.status])
+  async function signOut(){
+    if(session.cloud){
+      if(!editor.saved&&!window.confirm('Leave without saving this draft?'))return
+      if(session.mode==='mongo'){
+        try{await request('auth/logout','POST',{})}catch(e){return notify(e.message)}
+      }
+      logout()
+    }else if(await editor.save()||window.confirm('Unable to save. Leave without saving?')) logout()
+  }
   function attach(data) {
     const key=crypto.randomUUID()
     files.current.set(key,data)
@@ -101,6 +124,7 @@ export default function App() {
     if (center) resetView()
   }
   function replaceWorkflow(next) {
+    if(session.cloud&&!editor.saved&&editor.canUndo&&!window.confirm('Replace this unsaved draft?'))return
     files.current.clear()
     commit(next,true)
   }
@@ -114,8 +138,9 @@ export default function App() {
     editor.redo()
     resetView()
   }
-  function save() {
-    notify(editor.save() ? 'Workflow saved in this browser' : 'Storage unavailable. Export JSON to keep a copy.')
+  async function save() {
+    if(session.cloud)return open('cloud')
+    notify(await editor.save() ? 'Workflow saved in this browser' : 'Storage unavailable. Export JSON to keep a copy.')
   }
   // A drag carries an exact drop point. Clicks and duplicates need free space.
   function add(key, position, original) {
@@ -146,7 +171,7 @@ export default function App() {
     change(null)
     setMenu(null)
     setSelection(id)
-    setDialog(records || ['analytics','input','calculate','condition','export','preview'].includes(kind) ? 'inspect':'properties')
+    setDialog(records || ['clean','join','compare','check','analytics','input','calculate','condition','export','preview'].includes(kind) ? 'inspect':'properties')
   }
   function run() {
     if (simulation.running) return simulation.stop()
@@ -156,6 +181,7 @@ export default function App() {
       const problem=[...report.steps.values()].find(s=>s.error)
       if(problem) return notify(problem.node.config.label+' · '+problem.error)
       if(!report.log.length) return notify('Start with Data input or a trigger.')
+      if(session.cloud)pendingRun.current=runSummary(flow,report)
       simulation.start(flow,report.log)
       setLogOpen(true)
       fit()
@@ -207,14 +233,14 @@ export default function App() {
     duplicate: () => add(selectedNode.kind, null, selectedNode),
   }
   return <div className="app">
-    <Header {...{ editor, undo, redo, open, run, save }} running={simulation.running}
+    <Header code={()=>{try{exportPython(flow)}catch(e){notify(e.message)}}} session={session} {...{ editor, undo, redo, open, run, save }} running={simulation.running}
       exportFile={() => exportWorkflow(flow)}/>
     <div className="workspace">
       {compact && !libraryClosed && <div className="drawer-backdrop" onClick={hideLibrary}/>}
       {!libraryClosed && <Library add={add} close={hideLibrary} help={() => open('help')}
         searchRef={search} running={simulation.running}/>}
       <main>
-        <Canvas report={report} flow={graph} {...{ simulation, vertical, add, connect, removeEdge, inspect, selection, clearSelection,
+        <Canvas before={comparing?baseline:null} report={report} flow={graph} {...{ simulation, vertical, add, connect, removeEdge, inspect, selection, clearSelection,
           refit, hand, setHand, libraryClosed, showLibrary }}
           layout={() => commit(autoLayout(flow), true)}
           move={(id, position) => update(id, { position })}
@@ -224,12 +250,27 @@ export default function App() {
         <ExecutionLog open={logOpen} toggle={() => setLogOpen(!logOpen)} flow={flow} simulation={simulation}/>
       </main>
     </div>
-    {dialog==='inspect' && selectedNode && <Inspector {...nodeActions} {...{change,attach,previewOnly}}
+    {dialog==='inspect' && selectedNode && <Inspector saveReport={session.cloud?data=>session.items('POST','',summary(flow.name,data)):null} before={baseline} after={report} {...nodeActions} {...{change,attach,previewOnly}}
       step={report.steps.get(selection)} history={report.history} edit={()=>setDialog('properties')}
       apply={config=>update(selection,{config})}/>}
     {selectedNode && menu && <NodeMenu position={menu} inspect={() => inspect(selection)} {...nodeActions}/>}
     {dialog === 'properties' && selectedNode && <Properties {...nodeActions} node={selectedNode}
       apply={config => update(selection, { config })}/>}
+    {dialog==='cloud'&&session.cloud&&<Cloud {...{session,flow,close}} files={files.current} saved={editor.markSaved}
+      load={(next,uploads)=>{
+        files.current=new Map(uploads)
+        editor.restore(next)
+        resetView()
+      }}/>}
+    {dialog==='account'&&<Dialog title="Workspace" close={close}>
+      <b>{session.name}</b><p>{session.email||'Guest · workflow settings save locally without encryption.'}</p>
+      {session.cloud&&<><p>Cloud copies save settings on demand. Run history includes node names and counts. Files are included only when you choose to save them.</p><button className="button" onClick={()=>open('cloud')}>Cloud workspace</button></>}
+      {!session.guest&&!session.cloud&&<><label className="data-line"><input type="checkbox" checked={editor.remember} onChange={e=>editor.keep(e.target.checked)}/>Keep current uploads after refresh</label>
+      <p>Encrypted on this browser. Turn this off to remove saved uploads. Files in use stay available until you sign out. Switching workflows replaces your saved workspace.</p>
+      <p role="status">{editor.saved?'Saved locally':'Saving or storage unavailable'}</p></>}
+      <div className="dialog-actions"><button className="button" onClick={close}>Close</button>
+        <button className="button primary" onClick={signOut}>Sign out</button></div>
+    </Dialog>}
     {dialog === 'import' && <ImportDialog close={close} apply={parsed => {
       replaceWorkflow(parsed)
       notify('Imported ' + parsed.name)

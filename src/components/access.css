@@ -1,0 +1,37 @@
+.access{height:100dvh;overflow:auto;display:grid;grid-template-columns:1.12fr 1fr;background:#141519}
+.intro,.entry{display:flex;flex-direction:column;padding:clamp(24px,4vw,70px)}
+.intro{background:radial-gradient(ellipse at 25% 70%,#7eef5320,transparent 59%),radial-gradient(#ffffff13 1px,transparent 1px) 0 0/20px 20px,#101215;border-right:1px solid #303331;justify-content:space-between;gap:36px}
+.wordmark,.access-note,.sample-rule,.sample-output>div{display:flex;gap:10px;align-items:center}
+.wordmark{font-size:22px;font-weight:700;letter-spacing:-1px}
+.pitch{margin:auto;max-width:550px}
+.pitch small{font-weight:700;letter-spacing:2px;color:#bafa79}
+.pitch h1{font-size:clamp(32px,4vw,70px);letter-spacing:-.06em;line-height:1.05;margin:20px 0}
+.pitch em{font-style:normal;color:#bafa79}
+.access p,.access-note{line-height:1.55;color:#a9adb6}
+.access-note{font-size:13px;align-items:flex-start}
+.access-note svg{flex:none;color:#aaa1ff}
+.illustration{margin-top:40px;font-size:14px}
+.sample-rule,.sample-output>div{background:#202327;border:1px solid #414743;padding:17px;border-radius:15px;box-shadow:0 10px 30px #0003;flex-wrap:wrap}
+.sample-rule svg{color:#c4a4ff}
+.sample-rule span{margin-left:auto;color:#bafa79}
+.branches{width:50%;height:28px;margin:25px auto 0;border:2px solid #879c7d;border-bottom:0;border-radius:18px 18px 0 0}
+.branches:before{content:'';display:block;width:2px;height:26px;background:#879c7d;margin:-27px auto 0}
+.sample-output,.auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sample-output svg{color:#87c5ff;width:18px}
+.sample-output strong{width:100%;font-size:25px;color:#bafa79}
+.illustration p{font-size:12px;margin-top:15px}
+.entry{justify-content:center;align-items:center}
+.entry form{width:min(100%,395px)}
+.auth-switch{background:#0f1013;border:1px solid #34363c;padding:4px;border-radius:12px;margin-bottom:32px}
+.auth-switch button{border-radius:9px;padding:11px;color:#a6aab4}
+.auth-switch [aria-pressed=true]{color:white;background:#303239}
+.entry h2{font-size:31px;letter-spacing:-1px}
+.entry p{font-size:14px;margin:8px 0 24px}
+.entry p.danger{color:#ff9eab}
+.entry .field{margin-bottom:16px}
+.entry .button{width:100%;height:46px;margin:6px 0}
+.entry .access-note{margin-top:23px}
+.secret{display:flex;position:relative}
+.secret input{width:100%;padding-right:46px}
+.secret button{position:absolute;right:12px;top:0;height:100%}
+@media(max-width:800px){.access{display:block}.intro .pitch,.intro .access-note{display:none}.intro{border-bottom:1px solid #313339}.entry{padding-top:30px}}

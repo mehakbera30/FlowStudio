@@ -21,7 +21,7 @@ export default function FlowNode({ id, data, isConnectable }) {
   const definition = catalog[kind]
   const trigger = isTrigger(kind)
   const outputs = kind==='export'?[]:kind === 'condition' ? ['true', 'false'] : ['out']
-  const summary = data.step.summary
+  const summary = data.prior&&data.prior.summary!==data.step.summary ? data.prior.summary+' → '+data.step.summary : data.step.summary
   return <article className={'flow-card ' + state + (selected ? ' chosen' : '')}
     style={{ '--tint': definition.color }}>
     {hint && <StartHint/>}
@@ -29,9 +29,9 @@ export default function FlowNode({ id, data, isConnectable }) {
       isConnectable={isConnectable} isConnectableStart={false} title="Connect an incoming step" />}
     <div className="card-top">
       <NodeIcon kind={kind} size={24}/>
-      <button className={'row-count nodrag'+(data.step.error?' problem':'')} disabled={!isConnectable}
-        title="Inspect incoming records" onClick={e=>{e.stopPropagation();data.inspect(id,true)}}>
-        {data.step.error?'Check':data.step.input.length===1?'1 row':data.step.input.length+' rows'}</button>
+      <button className={'row-count nodrag'+(data.step.error||data.step.prep?.issues.length?' problem':'')} disabled={!isConnectable}
+        title={data.step.prep?.issues.length?'Review flagged rows':'Inspect incoming records'} onClick={e=>{e.stopPropagation();data.inspect(id,!data.step.prep?.issues.length)}}>
+        {data.step.error?'Check':data.prior?data.prior.input.length+' → '+data.step.input.length:data.step.prep?.issues.length?data.step.prep.issues.length+' flagged':data.step.input.length===1?'1 row':data.step.input.length+' rows'}</button>
       <IconButton className="nodrag" label={'Options for ' + config.label} disabled={!isConnectable}
         onClick={e => { e.stopPropagation(); openMenu(id, e.currentTarget.getBoundingClientRect()) }}>
         <Ellipsis size={20}/>

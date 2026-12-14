@@ -1,0 +1,17 @@
+.impact{padding:0 14px 14px;border:1px solid #485942;border-radius:13px;background:#151a19;margin:12px 0}
+.impact .math-fields .field{margin:0}
+.impact .grid-scroll{margin:12px 0}
+.impact .data-line b,.impact .plus,.affected b{color:#bbfa82}
+.impact .minus{color:#ff94ab}
+.rule-pair,.affected{display:flex;align-items:center;gap:10px;text-align:left;overflow-wrap:anywhere}
+.rule-pair{margin-top:12px;color:#a4acb5;font-size:12px}
+.rule-pair span{flex:1}
+.rule-pair b{display:block;margin-top:4px}
+.affected{border-bottom:1px solid #373e3c;width:100%;padding:12px 0;font-size:13px}
+.affected span{flex:1}
+.affected:hover{background:#ffffff08}
+.impact .path{max-height:260px;overflow:auto}
+.impact .path p{overflow-wrap:anywhere}
+.impact .path button{margin-bottom:12px}
+.inspector .prompt{padding:10px 0}
+.flow-card .row-count.problem{color:#ffc780}

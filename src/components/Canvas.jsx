@@ -12,7 +12,7 @@ const nodeTypes = { step: FlowNode }
 const edgeTypes = { link: FlowEdge }
 
 export default function Canvas({
-  report, flow, simulation, vertical, add, connect, removeEdge, move, inspect, menu, selection,
+  before, report, flow, simulation, vertical, add, connect, removeEdge, move, inspect, menu, selection,
   selectEdge, clearSelection, refit, hand, setHand, layout, libraryClosed, showLibrary, showHint,
 }) {
   const wrapper = useRef(null)
@@ -41,7 +41,7 @@ export default function Canvas({
     position: drag?.id === n.id ? drag.position : displayPosition(n.position, vertical),
     ariaLabel: n.config.label + ', edit properties',
     data: {
-      ...n, step:report.steps.get(n.id), inspect, vertical, openMenu: menu, selected: selection === n.id,
+      ...n, prior:before?.steps.get(n.id), step:report.steps.get(n.id), inspect, vertical, openMenu: menu, selected: selection === n.id,
       hint: showHint && n.id === 'n0' && !vertical && !drag && status === 'idle',
       state: active?.id === n.id ? 'running' : completed.some(s => s.id === n.id) ? 'complete'
         : status === 'done' ? 'skipped' : '',
@@ -53,7 +53,7 @@ export default function Canvas({
     return {
       ...edge, type: 'link',
       data: {
-        color, branch, count:report.edges.get(edge.id)?.length, active: active?.incoming.includes(edge.id),
+        color, branch, count:before ? (before.edges.get(edge.id)?.length??'–')+' → '+(report.edges.get(edge.id)?.length??'–') : report.edges.get(edge.id)?.length, active: active?.incoming.includes(edge.id),
         done: completed.some(s => s.incoming.includes(edge.id)),
         selected: selection === edge.id, remove: () => removeEdge(edge.id),
       },

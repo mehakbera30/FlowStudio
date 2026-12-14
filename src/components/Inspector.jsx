@@ -1,3 +1,6 @@
+import {Impact,RulePrompt} from './Impact'
+import Prepare from './Prepare'
+import {tools} from '../utils/prep'
 import Analytics from './Analytics'
 import {useRef,useState} from 'react'
 import {Download, Upload, Copy, Trash2} from 'lucide-react'
@@ -37,7 +40,7 @@ function Source({set,source,attach}) {
       {Object.entries(samples).map(([key,data])=><button className="button" key={key} disabled={busy}
         aria-pressed={source===key} onClick={()=>{set({source:key});warn('')}}>{data.name}</button>)}
     </div>
-    <p>CSV, XLSX (first sheet) or JSON · 5 MB and 10,000 rows max. Files stay in memory. Reattach after reload.</p>
+    <p>CSV, XLSX (first sheet) or JSON · 5 MB and 10,000 rows max. Use Workspace to keep uploads on this device. Guests reattach after reload.</p>
     <details><summary>Paste JSON</summary>
       <label className="field">Records<textarea rows={4} value={json} maxLength={5242880} onChange={e=>paste(e.target.value)}/></label>
       <button className="button" disabled={busy} onClick={()=>load(Promise.resolve().then(()=>parseData(json,'Pasted records',true)))}>Load records</button>
@@ -87,14 +90,14 @@ function ExportSettings({step,set,config,download}) {
   </>
 }
 
-export default function Inspector({step,history,change,apply,close,attach,duplicate,remove,edit,previewOnly}) {
+export default function Inspector({saveReport,before,after,step,history,change,apply,close,attach,duplicate,remove,edit,previewOnly}) {
   const {node,fields,split,input}=step
   const {config,kind}=node
   const [error,warn]=useState('')
   const [tab,select]=useState('all')
   const [page,setPage]=useState(previewOnly?'rows':'settings')
   const set=patch=>{change({...config,...patch});warn('')}
-  const controls=['analytics','input','calculate','condition','export','preview'].includes(kind)
+  const controls=['clean','join','compare','check','analytics','input','calculate','condition','export','preview'].includes(kind)
   const group=config.group || defaultGroup(fields,node)
   const rows=split && tab!=='all'?split[tab]:input
   function checked() {
@@ -118,21 +121,24 @@ export default function Inspector({step,history,change,apply,close,attach,duplic
       {kind==='input' && <Source set={set} source={config.source} attach={attach}/>}
       {kind==='calculate' && <MathSettings {...{step,set,config}}/>}
       {kind==='export' && <ExportSettings {...{step,set,config,download}}/>}
+      {tools.includes(kind)&&<Prepare {...{step,config,set,history}}/>}
+      {kind==='condition'&&!!fields.length&&<RulePrompt {...{fields,set}}/>}
       {kind==='condition' && !!fields.length && <Rules fields={fields} group={group} change={group=>set({group})}/>}
     </>}
     {step.error && <p className="danger">{step.error}</p>}
+    {kind==='condition'&&page==='settings'&&fields.length>0&&<Impact {...{step,before,after,set,saveReport}}/>}
     {split && <div className="buckets">{Object.entries({matched:'True',other:'False',review:'Review'}).map(([k,label])=>
       <button key={k} className={k} aria-pressed={tab===k} onClick={()=>select(tab===k?'all':k)}>{label}<strong>{split[k].length}</strong></button>)}</div>}
     {kind==='email' && <EmailPreview node={node} rows={rows} fields={fields}/>}
-    {fields.length>0 && (kind!=='analytics'||page==='rows') && <Results key={tab+config.source+step.summary} fields={kind==='export' && config.columns ? config.columns.filter(f=>fields.includes(f)) : fields} rows={rows} history={history} configured={kind==='export'}
+    {fields.length>0 && ((kind!=='analytics'&&!tools.includes(kind))||page==='rows') && <Results key={tab+config.source+step.summary} fields={kind==='export' && config.columns ? config.columns.filter(f=>fields.includes(f)) : fields} rows={rows} history={history} configured={kind==='export'}
       label={split && tab!=='all'?({matched:'True',other:'False',review:'Review'})[tab]:'Records'}/>}
     <div className="inspector-foot">
       {error && <p role="alert" className="danger">{error}</p>}
       <div className="data-line">
         <IconButton label="Delete node" className="danger" onClick={remove}><Trash2/></IconButton>
         <IconButton label="Duplicate node" onClick={duplicate}><Copy/></IconButton>
-        <button className="button" style={{marginLeft:'auto'}} onClick={close}>{controls?'Cancel':'Close'}</button>
-        {controls && <button className="button primary" onClick={()=>{try{apply(checked())}catch(e){warn(e.message)}}}>Save changes</button>}
+        <button className="button" style={{marginLeft:'auto'}} onClick={close}>{kind==='condition'?'Discard':controls?'Cancel':'Close'}</button>
+        {controls && <button className="button primary" onClick={()=>{try{apply(checked())}catch(e){warn(e.message)}}}>{kind==='condition'?'Apply changes':'Save changes'}</button>}
       </div>
     </div>
   </Dialog>

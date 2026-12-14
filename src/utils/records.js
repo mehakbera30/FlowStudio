@@ -24,7 +24,7 @@ export function table(matrix, name) {
     throw Error('Column names must be unique and nonempty.')
   const rows = matrix.slice(1).filter(row => !row.every(blank)).map((row,i) => {
     if (row.length > fields.length) throw Error('Extra columns in record ' + (i+1))
-    return Object.fromEntries(fields.map((key,j) => [key, clean(row[j])]))
+    return Object.fromEntries(fields.map((key,j) => [key, typeof row[j]==='string'?row[j]:clean(row[j])]))
   })
   if (!rows.length) throw Error('Add at least one record.')
   if (rows.length > 10000 || fields.length > 100) throw Error('Use up to 10,000 rows and 100 columns.')

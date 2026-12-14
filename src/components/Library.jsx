@@ -24,7 +24,7 @@ export default function Library({ add, close, help, searchRef, running }) {
       </label>
     </div>
     <div className="groups">
-      {['Triggers', 'Analytics', 'Mathematics', 'Logic', 'Actions'].map(group => {
+      {['Triggers', 'Analytics', 'Prepare', 'Mathematics', 'Logic', 'Actions'].map(group => {
         const items = matches.filter(item => item.group === group)
         const expanded = !collapsed[group] || !!query
         if (!items.length) return null

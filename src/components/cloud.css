@@ -1,0 +1,18 @@
+.cloud-dialog{width:min(570px,95vw)}
+.cloud-tabs,.cloud-row,.save-box label{display:flex;align-items:center;gap:8px}
+.cloud-tabs{border-bottom:1px solid #373840;margin:16px 0}
+.cloud-tabs button{padding:12px 6px;flex:1;gap:6px;font-size:.86rem;border-bottom:2px solid transparent;color:#acb1bc}
+.cloud-tabs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.save-box{border:1px solid #3b4a40;border-radius:13px;padding:16px;background:#19201e;overflow-wrap:anywhere}
+.save-box label{font-size:14px}
+.save-box input{accent-color:var(--accent)}
+.cloud-row{padding:11px 0;border-bottom:1px solid #ffffff12}
+.cloud-row>button:first-child{text-align:left;justify-content:space-between;flex:1;overflow-wrap:anywhere;min-width:0;padding:5px}
+.cloud-row small{display:block;color:#9b9fab;margin-top:5px}
+.cloud-row button:hover,.entry .link:hover{color:var(--accent)}
+.cloud-dialog p.danger{color:#ff99a5}
+.entry .link{font-size:.83rem;color:#c8c0fa;padding:7px 4px}
+.entry .account-options{display:flex;flex-wrap:wrap;justify-content:space-between}
+.entry .private-entry{padding:20px 0}
+.entry .private-entry p{margin-bottom:12px;overflow-wrap:anywhere}
+@media(max-width:650px){.cloud-tabs button svg{display:none}.header-actions .cloud-open{display:none}}

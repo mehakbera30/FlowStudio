@@ -1,4 +1,4 @@
-import { ChartNoAxesCombined, FileSpreadsheet, Sigma, Table2, Download, Braces, Clock3, Globe, Mail, Split, Timer, Webhook } from 'lucide-react'
+import { ChartNoAxesCombined, Eraser, Merge, ListChecks, GitCompare, FileSpreadsheet, Sigma, Table2, Download, Braces, Clock3, Globe, Mail, Split, Timer, Webhook } from 'lucide-react'
 import { catalog } from '../data/catalog'
 
 function Slack({ size }) {
@@ -19,7 +19,7 @@ function Sheets({ size }) {
   </svg>
 }
 
-const icons = { analytics:ChartNoAxesCombined, input:FileSpreadsheet, calculate:Sigma, preview:Table2, export:Download, webhook: Webhook, schedule: Clock3, condition: Split, delay: Timer,
+const icons = {formula:Sigma,clean:Eraser,join:Merge,compare:GitCompare,check:ListChecks, analytics:ChartNoAxesCombined, input:FileSpreadsheet, calculate:Sigma, preview:Table2, export:Download, webhook: Webhook, schedule: Clock3, condition: Split, delay: Timer,
   transform: Braces, slack: Slack, email: Mail, sheets: Sheets, http: Globe }
 
 export function NodeIcon({ kind, size = 18 }) {

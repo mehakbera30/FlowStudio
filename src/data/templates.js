@@ -64,4 +64,34 @@ export const analyticsTemplate = {
 }
 templates.push(analyticsTemplate)
 
+export const discountTemplate={
+  description:'Open Discount rule and change 5000 to 3000 to preview who qualifies and the cost.',
+  flow:template('Discount impact',[
+    ['input',0,0,{label:'Shop orders'}],
+    ['condition',325,0,{label:'Discount rule',amountField:'Amount',rate:10,group:{mode:'AND',rules:[{field:'Amount',op:'>',value:'5000'}]}}],
+    ['calculate',665,-145,{label:'Eligible value',column:'Amount'}],
+    ['preview',665,145,{label:'Outside the offer'}],
+    ['export',990,-145,{filename:'eligible-total'}],
+  ],[[0,1],[1,2,'true'],[1,3,'false'],[2,4]])
+}
+templates.push({
+  description:'Clean customer names, match orders to customers and inspect unmatched keys.',
+  flow:template('Customer lookup',[
+    ['input',0,-145,{label:'Orders'}],
+    ['input',0,145,{label:'Customers',source:'customers'}],
+    ['clean',305,145,{label:'Clean names'}],
+    ['join',625,0,{label:'Match by name',key:'Name',right:'Name',mode:'Left'}],
+    ['check',945,0,{label:'Check email',key:'Email'}],
+  ],[[1,2],[0,3],[2,3],[3,4]])
+})
+templates.push({
+  description:'Match two order lists by ID to find additions, removals and changes to the total.',
+  flow:template('Compare months',[
+    ['input',0,-145,{label:'Previous month',source:'previous'}],
+    ['input',0,145,{label:'Current month'}],
+    ['compare',345,0,{key:'Order',right:'Order',total:'Amount'}],
+    ['export',680,0,{filename:'order-changes'}],
+  ],[[0,2],[1,2],[2,3]])
+})
+templates.push(discountTemplate)
 export const emptyWorkflow = { name: 'Untitled workflow', nodes: [], edges: [] }
