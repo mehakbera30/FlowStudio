@@ -51,7 +51,7 @@ export default function Access(){
         switchMode(false);choose('');setToken('');info(result.message)
       }
     }
-    catch(e){warn(e.name==='Error'?e.message:'Could not open local storage. Check browser permissions or try the demo.')}
+    catch(e){warn(e.name==='Error'?e.message:'Could not open local storage. Check browser permissions and try again.')}
     finally{wait(false)}
   }
   if(session)return <Suspense fallback={<div role="status" style={{padding:32}}>Opening workflow editor…</div>}><WorkflowEditor session={session} logout={()=>{
@@ -104,12 +104,11 @@ export default function Access(){
           <button type="button" className="link" onClick={()=>{warn('');choose('forgot')}}>Forgot password?</button>
           <button type="button" className="link" onClick={()=>{warn('');choose('resend')}}>Resend verification</button></div>}
         </>}
-        {service?.mode==='offline'&&<p>Cloud API offline. You can use a local profile or guest mode.</p>}
+        {service?.mode==='offline'&&<p>Cloud API offline. You can sign in or register with a local profile.</p>}
         {error&&<p className="danger" role="alert">{error}</p>}
         {message&&<p role="status">{message}</p>}
         {service&&service.mode!=='offline'&&<button type="button" className="link" disabled={busy} onClick={()=>changeMode(!local)}>{local?'Use cloud workspace':'Local sign in / register'}</button>}
-        <button type="button" className="button" disabled={busy} onClick={()=>enter({guest:true,name:'Guest',files:new Map()})}>Try the demo as guest</button>
-        <div className="access-note"><LockKeyhole size={18}/><span>{local?'Local profiles stay in this browser. No cloud sync or password recovery.':service?.mode==='private'?'Private access through ChatGPT. Only the site owner can enter.':'Cloud accounts save workflow settings on the server. Guest mode stays local.'}</span></div>
+        <div className="access-note"><LockKeyhole size={18}/><span>{local?'Local profiles stay in this browser. No cloud sync or password recovery.':service?.mode==='private'?'Private access through ChatGPT. Only the site owner can enter.':'Cloud accounts save workflow settings on the server.'}</span></div>
       </form>
     </section>
   </div>
