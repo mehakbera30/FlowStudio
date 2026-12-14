@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://flowstudio-uuws.onrender.com/api/:path*"
+    }
+  ]
+}
